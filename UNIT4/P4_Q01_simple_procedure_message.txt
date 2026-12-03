@@ -1,0 +1,26 @@
+-- ============================================================
+-- Practical 4 | Q1
+-- Simple procedure WITHOUT any parameter that shows a user
+-- defined message. Call it using (a) a PL/SQL block and
+-- (b) the command line.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+-- Procedure definition (no parameters, so no parentheses)
+CREATE OR REPLACE PROCEDURE show_message
+IS
+BEGIN
+    -- Print a user defined message on the screen
+    DBMS_OUTPUT.PUT_LINE('Hello! Welcome to PL/SQL Procedures.');
+END show_message;
+/
+
+-- (a) Calling the procedure from a separate PL/SQL block
+BEGIN
+    show_message;
+END;
+/
+
+-- (b) Calling the procedure from the command line
+EXECUTE show_message;
+-- Short form: EXEC show_message;

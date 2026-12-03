@@ -1,0 +1,27 @@
+-- ============================================================
+-- Practical 4 | Q6
+-- Simple procedure WITHOUT any parameter that updates the
+-- values in the EMP table.
+-- (Here: gives every CLERK a fixed raise of 1000 and prints
+--  how many rows were changed.)
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE update_emp_values
+IS
+BEGIN
+    -- Values are fixed inside the procedure since no parameter is used
+    UPDATE EMP
+    SET    SAL = SAL + 1000
+    WHERE  JOB = 'CLERK';
+
+    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' row(s) updated in EMP table.');
+    COMMIT;
+END update_emp_values;
+/
+
+-- Execute the procedure
+EXECUTE update_emp_values;
+
+-- Verify
+SELECT EMPNO, ENAME, JOB, SAL FROM EMP;

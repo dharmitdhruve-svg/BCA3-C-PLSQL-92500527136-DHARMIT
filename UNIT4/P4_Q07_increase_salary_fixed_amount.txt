@@ -1,0 +1,35 @@
+-- ============================================================
+-- Practical 4 | Q7
+-- Procedure that increases the salary of employees of a given
+-- department NOT by percentage, but by a fixed amount entered
+-- by the user (using IN parameters).
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE inc_sal_amount (
+    p_deptno IN NUMBER,      -- department number
+    p_amount IN NUMBER       -- fixed amount to add to each salary
+)
+IS
+BEGIN
+    UPDATE EMP
+    SET    SAL = SAL + p_amount     -- flat increase, no percentage
+    WHERE  DEPTNO = p_deptno;
+
+    IF SQL%ROWCOUNT = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('No employee found in department ' || p_deptno);
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Salary of ' || SQL%ROWCOUNT ||
+                             ' employee(s) increased by Rs.' || p_amount);
+        COMMIT;
+    END IF;
+END inc_sal_amount;
+/
+
+-- Call: add Rs. 2000 to every employee of department 20
+BEGIN
+    inc_sal_amount(20, 2000);
+END;
+/
+
+SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP;

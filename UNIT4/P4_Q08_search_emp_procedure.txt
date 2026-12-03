@@ -1,0 +1,41 @@
+-- ============================================================
+-- Practical 4 | Q8
+-- Procedure SEARCH_EMP that searches whether the given employee
+-- number is present in the table (IN and OUT mode variables).
+-- Also a PL/SQL block to call SEARCH_EMP.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE search_emp (
+    p_empno IN  NUMBER,      -- IN : employee number to search
+    p_found OUT VARCHAR2     -- OUT: 'YES' if present, 'NO' otherwise
+)
+IS
+    v_count NUMBER;          -- number of matching rows (0 or 1)
+BEGIN
+    SELECT COUNT(*) INTO v_count
+    FROM   EMP
+    WHERE  EMPNO = p_empno;
+
+    IF v_count > 0 THEN
+        p_found := 'YES';
+    ELSE
+        p_found := 'NO';
+    END IF;
+END search_emp;
+/
+
+-- PL/SQL block to call SEARCH_EMP
+DECLARE
+    v_status VARCHAR2(3);
+    v_empno  NUMBER := 102;      -- change to test other numbers
+BEGIN
+    search_emp(v_empno, v_status);
+
+    IF v_status = 'YES' THEN
+        DBMS_OUTPUT.PUT_LINE('Employee number ' || v_empno || ' is present.');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Employee number ' || v_empno || ' is NOT present.');
+    END IF;
+END;
+/

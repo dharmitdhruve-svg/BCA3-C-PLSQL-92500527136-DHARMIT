@@ -1,0 +1,40 @@
+-- ============================================================
+-- SETUP: Run this FIRST. Creates the tables used by all programs
+-- of Practical 4 (Procedures/Functions) and Practical 5 (Triggers).
+-- Tested for Oracle SQL*Plus / SQL Developer.
+-- ============================================================
+
+SET SERVEROUTPUT ON;
+
+-- Employee table (GENDER column is needed for Practical 5, Q9)
+CREATE TABLE EMP (
+    EMPNO   NUMBER(4) PRIMARY KEY,
+    ENAME   VARCHAR2(30),
+    JOB     VARCHAR2(20),
+    GENDER  VARCHAR2(6),      -- 'MALE' or 'FEMALE'
+    SAL     NUMBER(8,2),
+    DEPTNO  NUMBER(2)
+);
+
+-- NEWEMP: same structure as EMP, used as a backup/audit table by triggers
+CREATE TABLE NEWEMP AS SELECT * FROM EMP WHERE 1 = 0;
+
+-- ACCOUNT table (Practical 4, Q5 and Q10)
+CREATE TABLE ACCOUNT (
+    ACNO     NUMBER(10) PRIMARY KEY,
+    CNAME    VARCHAR2(30),    -- customer name
+    BNAME    VARCHAR2(30),    -- branch name
+    BALANCE  NUMBER(12,2)
+);
+
+-- Sample data
+INSERT INTO EMP VALUES (101, 'AMIT',   'CLERK',   'MALE',   20000, 10);
+INSERT INTO EMP VALUES (102, 'NEHA',   'MANAGER', 'FEMALE', 40000, 20);
+INSERT INTO EMP VALUES (103, 'RAHUL',  'ANALYST', 'MALE',   30000, 10);
+INSERT INTO EMP VALUES (104, 'PRIYA',  'CLERK',   'FEMALE', 25000, 20);
+
+INSERT INTO ACCOUNT VALUES (1001, 'RAMESH', 'JAMNAGAR', 15000);
+INSERT INTO ACCOUNT VALUES (1002, 'SURESH', 'RAJKOT',   42000);
+INSERT INTO ACCOUNT VALUES (1003, 'MEENA',  'MUMBAI',   78000);
+
+COMMIT;

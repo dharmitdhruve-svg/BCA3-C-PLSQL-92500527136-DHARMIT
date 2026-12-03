@@ -1,0 +1,39 @@
+-- ============================================================
+-- Practical 4 | Q10
+-- Function that returns the balance for a given account number.
+-- (Requires the ACCOUNT table from 00_setup_tables.txt)
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION acc_balance (
+    p_acno IN NUMBER         -- account number to look up
+) RETURN NUMBER
+IS
+    v_balance NUMBER(12,2);  -- holds the fetched balance
+BEGIN
+    SELECT BALANCE INTO v_balance
+    FROM   ACCOUNT
+    WHERE  ACNO = p_acno;
+
+    RETURN v_balance;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN -1;           -- -1 means account number does not exist
+END acc_balance;
+/
+
+-- Calling from a PL/SQL block
+DECLARE
+    b NUMBER;
+BEGIN
+    b := acc_balance(1003);
+    IF b = -1 THEN
+        DBMS_OUTPUT.PUT_LINE('Account not found.');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Balance = Rs. ' || b);
+    END IF;
+END;
+/
+
+-- Calling from SQL
+SELECT acc_balance(1001) AS BALANCE FROM DUAL;

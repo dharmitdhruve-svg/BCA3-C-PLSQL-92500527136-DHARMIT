@@ -1,0 +1,33 @@
+-- ============================================================
+-- Practical 4 | Q9
+-- Function that returns the square of a given number.
+-- Execute it (a) using a separate PL/SQL block and
+-- (b) WITHOUT using a PL/SQL block, on the command line.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION sqr (
+    n IN NUMBER
+) RETURN NUMBER
+IS
+BEGIN
+    RETURN n * n;
+END sqr;
+/
+
+-- (a) Using a separate PL/SQL block
+DECLARE
+    res NUMBER;
+BEGIN
+    res := sqr(12);
+    DBMS_OUTPUT.PUT_LINE('Square of 12 = ' || res);
+END;
+/
+
+-- (b) Without a PL/SQL block (plain SQL on the command line)
+SELECT sqr(12) AS SQUARE_OF_12 FROM DUAL;
+
+-- Another command-line way using a bind variable
+VARIABLE x NUMBER;
+EXECUTE :x := sqr(4);
+PRINT x;

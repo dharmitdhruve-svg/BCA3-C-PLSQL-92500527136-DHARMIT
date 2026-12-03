@@ -1,0 +1,44 @@
+-- ============================================================
+-- Practical 4 | Q3
+-- Procedure that searches whether the given employee id is
+-- present in the table. If found, show the name; otherwise raise
+-- an appropriate error message. Uses both IN and OUT parameters.
+-- Also includes a PL/SQL block to call the procedure.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE search_emp_id (
+    p_empno IN  NUMBER,      -- IN  : employee id to search
+    p_ename OUT VARCHAR2     -- OUT : name returned to the caller
+)
+IS
+BEGIN
+    -- SELECT INTO raises NO_DATA_FOUND when no row matches
+    SELECT ENAME INTO p_ename
+    FROM   EMP
+    WHERE  EMPNO = p_empno;
+
+    DBMS_OUTPUT.PUT_LINE('Employee found. Name: ' || p_ename);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        -- Raise a user defined error (range -20000 to -20999)
+        RAISE_APPLICATION_ERROR(-20001,
+            'Employee id ' || p_empno || ' does not exist in EMP table.');
+    WHEN OTHERS THEN
+        RAISE_APPLICATION_ERROR(-20002, 'Unexpected error: ' || SQLERRM);
+END search_emp_id;
+/
+
+-- PL/SQL block to call the procedure
+DECLARE
+    v_name VARCHAR2(30);     -- receives the OUT value
+BEGIN
+    search_emp_id(101, v_name);          -- existing id
+    DBMS_OUTPUT.PUT_LINE('Returned name = ' || v_name);
+
+    search_emp_id(999, v_name);          -- non-existing id -> error raised
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/

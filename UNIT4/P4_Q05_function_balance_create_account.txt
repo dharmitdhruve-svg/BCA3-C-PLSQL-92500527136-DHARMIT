@@ -1,0 +1,49 @@
+-- ============================================================
+-- Practical 4 | Q5
+-- Function that returns the balance for a given account number.
+-- ACCOUNT table has ACNO, CNAME, BNAME, BALANCE columns with
+-- appropriate data types.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+-- Create the table (skip if already created in 00_setup_tables.txt)
+CREATE TABLE ACCOUNT (
+    ACNO     NUMBER(10) PRIMARY KEY,   -- account number
+    CNAME    VARCHAR2(30),             -- customer name
+    BNAME    VARCHAR2(30),             -- branch name
+    BALANCE  NUMBER(12,2)              -- current balance
+);
+
+INSERT INTO ACCOUNT VALUES (1001, 'RAMESH', 'JAMNAGAR', 15000);
+INSERT INTO ACCOUNT VALUES (1002, 'SURESH', 'RAJKOT',   42000);
+INSERT INTO ACCOUNT VALUES (1003, 'MEENA',  'MUMBAI',   78000);
+COMMIT;
+
+CREATE OR REPLACE FUNCTION get_balance (
+    p_acno IN ACCOUNT.ACNO%TYPE
+) RETURN NUMBER
+IS
+    v_bal ACCOUNT.BALANCE%TYPE;
+BEGIN
+    SELECT BALANCE INTO v_bal
+    FROM   ACCOUNT
+    WHERE  ACNO = p_acno;
+
+    RETURN v_bal;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Account ' || p_acno || ' not found.');
+        RETURN NULL;
+END get_balance;
+/
+
+-- Calling the function
+DECLARE
+    v_balance NUMBER;
+BEGIN
+    v_balance := get_balance(1002);
+    DBMS_OUTPUT.PUT_LINE('Balance of account 1002 = ' || v_balance);
+END;
+/
+
+SELECT get_balance(1001) AS BALANCE FROM DUAL;

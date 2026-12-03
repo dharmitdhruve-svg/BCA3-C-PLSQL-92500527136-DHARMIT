@@ -1,0 +1,34 @@
+-- ============================================================
+-- Practical 4 | Q4
+-- Function that returns the square of a given number.
+-- Execute it using (a) a separate PL/SQL block and
+-- (b) the command line.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION square_num (
+    p_num IN NUMBER
+) RETURN NUMBER
+IS
+BEGIN
+    RETURN p_num * p_num;    -- square = n * n
+END square_num;
+/
+
+-- (a) Executing using a separate PL/SQL block
+DECLARE
+    v_result NUMBER;
+BEGIN
+    v_result := square_num(7);
+    DBMS_OUTPUT.PUT_LINE('Square of 7 = ' || v_result);
+END;
+/
+
+-- (b) Executing from the command line
+-- Method 1: bind variable
+VARIABLE r NUMBER;
+EXECUTE :r := square_num(9);
+PRINT r;
+
+-- Method 2: SELECT from DUAL
+SELECT square_num(5) AS SQUARE FROM DUAL;

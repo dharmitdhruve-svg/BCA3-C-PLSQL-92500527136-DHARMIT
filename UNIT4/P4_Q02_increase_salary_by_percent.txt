@@ -1,0 +1,43 @@
+-- ============================================================
+-- Practical 4 | Q2
+-- Procedure that increases the basic salary of employees of a
+-- given department number by a percentage entered by the user
+-- (using IN parameters).
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE inc_sal_percent (
+    p_deptno  IN NUMBER,     -- department whose employees get a raise
+    p_percent IN NUMBER      -- percentage of increment
+)
+IS
+BEGIN
+    -- New salary = old salary + (old salary * percent / 100)
+    UPDATE EMP
+    SET    SAL = SAL + (SAL * p_percent / 100)
+    WHERE  DEPTNO = p_deptno;
+
+    -- SQL%ROWCOUNT = number of rows affected by the last DML
+    IF SQL%ROWCOUNT = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('No employees found in department ' || p_deptno);
+    ELSE
+        DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' employee(s) updated with ' ||
+                             p_percent || '% increment.');
+        COMMIT;
+    END IF;
+END inc_sal_percent;
+/
+
+-- Calling the procedure: department 10, 10% increment
+BEGIN
+    inc_sal_percent(10, 10);
+END;
+/
+
+-- Check the result
+SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP;
+
+-- Taking input from the user at runtime (SQL*Plus substitution):
+-- ACCEPT dno NUMBER PROMPT 'Enter department number: '
+-- ACCEPT per NUMBER PROMPT 'Enter percentage: '
+-- EXECUTE inc_sal_percent(&dno, &per);
