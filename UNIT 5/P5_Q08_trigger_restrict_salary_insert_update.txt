@@ -1,0 +1,25 @@
+-- ============================================================
+-- Practical 5 | Q8
+-- Trigger that restricts the entry of a record if salary is
+-- greater than Rs. 50000. (This version covers both INSERT and
+-- UPDATE, so a salary can't be raised above the limit either.)
+-- NOTE: Drop trg_sal_limit (Practical 5 Q2) if it exists:
+--       DROP TRIGGER trg_sal_limit;
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_check_salary
+BEFORE INSERT OR UPDATE OF SAL ON EMP
+FOR EACH ROW
+BEGIN
+    IF :NEW.SAL > 50000 THEN
+        RAISE_APPLICATION_ERROR(-20030,
+            'Entry rejected: salary ' || :NEW.SAL ||
+            ' exceeds the limit of Rs. 50000.');
+    END IF;
+END trg_check_salary;
+/
+
+-- Test
+-- INSERT INTO EMP VALUES (140,'ZARA','MANAGER','FEMALE',55000,30);  -- rejected
+-- UPDATE EMP SET SAL = 70000 WHERE EMPNO = 102;                      -- rejected

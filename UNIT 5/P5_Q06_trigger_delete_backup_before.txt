@@ -1,0 +1,25 @@
+-- ============================================================
+-- Practical 5 | Q6
+-- Trigger to insert the existing values of the EMP table into
+-- NEWEMP table when a record is deleted from EMP.
+-- (Same requirement as Q5; this version uses a BEFORE DELETE
+--  trigger so the backup is made just before the row is removed.)
+-- NOTE: Drop trg_emp_delete_backup (Q5) first if it exists, else
+--       the row will be copied to NEWEMP twice:
+--       DROP TRIGGER trg_emp_delete_backup;
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_emp_before_delete
+BEFORE DELETE ON EMP
+FOR EACH ROW
+BEGIN
+    INSERT INTO NEWEMP
+    VALUES (:OLD.EMPNO, :OLD.ENAME, :OLD.JOB, :OLD.GENDER,
+            :OLD.SAL, :OLD.DEPTNO);
+END trg_emp_before_delete;
+/
+
+-- Test
+-- DELETE FROM EMP WHERE EMPNO = 101;
+-- SELECT * FROM NEWEMP;

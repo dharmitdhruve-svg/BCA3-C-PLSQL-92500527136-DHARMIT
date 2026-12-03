@@ -1,0 +1,23 @@
+-- ============================================================
+-- Practical 5 | Q3
+-- Trigger to insert the values into NEWEMP table when records
+-- are inserted into the EMP table.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_emp_insert
+AFTER INSERT ON EMP
+FOR EACH ROW
+BEGIN
+    -- :NEW contains the row just inserted into EMP
+    INSERT INTO NEWEMP (EMPNO, ENAME, JOB, GENDER, SAL, DEPTNO)
+    VALUES (:NEW.EMPNO, :NEW.ENAME, :NEW.JOB, :NEW.GENDER,
+            :NEW.SAL, :NEW.DEPTNO);
+
+    DBMS_OUTPUT.PUT_LINE('Record copied to NEWEMP.');
+END trg_emp_insert;
+/
+
+-- Test
+-- INSERT INTO EMP VALUES (130,'RAJ','CLERK','MALE',22000,10);
+-- SELECT * FROM NEWEMP;

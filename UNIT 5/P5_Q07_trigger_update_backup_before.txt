@@ -1,0 +1,28 @@
+-- ============================================================
+-- Practical 5 | Q7
+-- Trigger to insert the existing values of the EMP table into
+-- NEWEMP table when a record is updated in EMP.
+-- (Same requirement as Q4; this version uses BEFORE UPDATE and
+--  copies the row only when something actually changes.)
+-- NOTE: Drop trg_emp_update_backup (Q4) first if it exists:
+--       DROP TRIGGER trg_emp_update_backup;
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_emp_before_update
+BEFORE UPDATE ON EMP
+FOR EACH ROW
+BEGIN
+    -- Backup only if the salary, name, job or dept really changed
+    IF :OLD.SAL <> :NEW.SAL OR :OLD.ENAME <> :NEW.ENAME OR
+       :OLD.JOB <> :NEW.JOB OR :OLD.DEPTNO <> :NEW.DEPTNO THEN
+        INSERT INTO NEWEMP
+        VALUES (:OLD.EMPNO, :OLD.ENAME, :OLD.JOB, :OLD.GENDER,
+                :OLD.SAL, :OLD.DEPTNO);
+    END IF;
+END trg_emp_before_update;
+/
+
+-- Test
+-- UPDATE EMP SET JOB = 'SENIOR CLERK' WHERE EMPNO = 104;
+-- SELECT * FROM NEWEMP;

@@ -1,0 +1,23 @@
+-- ============================================================
+-- Practical 5 | Q10
+-- Trigger to restrict users from using the table on Sunday.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_no_sunday
+BEFORE INSERT OR UPDATE OR DELETE ON EMP
+DECLARE
+    v_day VARCHAR2(3);
+BEGIN
+    -- TO_CHAR with 'DY' gives SAT, SUN, ...; NLS parameter keeps it English
+    v_day := TO_CHAR(SYSDATE, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH');
+
+    IF v_day = 'SUN' THEN
+        RAISE_APPLICATION_ERROR(-20040,
+            'Table EMP cannot be used on Sunday.');
+    END IF;
+END trg_no_sunday;
+/
+
+-- To test on any day, temporarily change 'SUN' to today's
+-- abbreviation (MON, TUE, ...) and run an INSERT/UPDATE/DELETE.

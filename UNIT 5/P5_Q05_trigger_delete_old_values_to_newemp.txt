@@ -1,0 +1,24 @@
+-- ============================================================
+-- Practical 5 | Q5
+-- Trigger to insert the existing values of the EMP table into
+-- NEWEMP table when a record is DELETED from EMP.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_emp_delete_backup
+AFTER DELETE ON EMP
+FOR EACH ROW
+BEGIN
+    -- For DELETE only :OLD is available (:NEW is NULL)
+    INSERT INTO NEWEMP (EMPNO, ENAME, JOB, GENDER, SAL, DEPTNO)
+    VALUES (:OLD.EMPNO, :OLD.ENAME, :OLD.JOB, :OLD.GENDER,
+            :OLD.SAL, :OLD.DEPTNO);
+
+    DBMS_OUTPUT.PUT_LINE('Deleted employee ' || :OLD.EMPNO ||
+                         ' saved in NEWEMP.');
+END trg_emp_delete_backup;
+/
+
+-- Test
+-- DELETE FROM EMP WHERE EMPNO = 104;
+-- SELECT * FROM NEWEMP;

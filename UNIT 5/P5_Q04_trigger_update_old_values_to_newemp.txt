@@ -1,0 +1,24 @@
+-- ============================================================
+-- Practical 5 | Q4
+-- Trigger to insert the EXISTING (old) values of the EMP table
+-- into NEWEMP table when a record is UPDATED in EMP.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_emp_update_backup
+AFTER UPDATE ON EMP
+FOR EACH ROW
+BEGIN
+    -- :OLD holds the values as they were BEFORE the update
+    INSERT INTO NEWEMP (EMPNO, ENAME, JOB, GENDER, SAL, DEPTNO)
+    VALUES (:OLD.EMPNO, :OLD.ENAME, :OLD.JOB, :OLD.GENDER,
+            :OLD.SAL, :OLD.DEPTNO);
+
+    DBMS_OUTPUT.PUT_LINE('Old values of employee ' || :OLD.EMPNO ||
+                         ' saved in NEWEMP.');
+END trg_emp_update_backup;
+/
+
+-- Test
+-- UPDATE EMP SET SAL = 35000 WHERE EMPNO = 103;
+-- SELECT * FROM NEWEMP;     -- shows old salary 30000

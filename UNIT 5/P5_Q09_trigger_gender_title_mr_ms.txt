@@ -1,0 +1,27 @@
+-- ============================================================
+-- Practical 5 | Q9
+-- Trigger that identifies the gender of the employee and,
+-- according to the gender, sets 'MR.' in front of MALE employee
+-- names and 'MS.' in front of FEMALE employee names.
+-- (Requires the GENDER column in EMP - see 00_setup_tables.txt)
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_set_title
+BEFORE INSERT ON EMP
+FOR EACH ROW
+BEGIN
+    -- Modifying :NEW values is allowed only in BEFORE row triggers
+    IF UPPER(:NEW.GENDER) = 'MALE' THEN
+        :NEW.ENAME := 'MR. ' || :NEW.ENAME;
+    ELSIF UPPER(:NEW.GENDER) = 'FEMALE' THEN
+        :NEW.ENAME := 'MS. ' || :NEW.ENAME;
+    END IF;
+END trg_set_title;
+/
+
+-- Test
+-- INSERT INTO EMP VALUES (150,'KARAN','CLERK','MALE',18000,10);
+-- INSERT INTO EMP VALUES (151,'SITA','CLERK','FEMALE',19000,10);
+-- SELECT EMPNO, ENAME, GENDER FROM EMP;
+--   -> MR. KARAN  and  MS. SITA

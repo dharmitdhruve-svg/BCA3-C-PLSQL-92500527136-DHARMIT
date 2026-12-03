@@ -1,0 +1,25 @@
+-- ============================================================
+-- Practical 5 | Q1
+-- Trigger to restrict users from accessing the table on
+-- weekends (Saturday and Sunday).
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_no_weekend_access
+BEFORE INSERT OR UPDATE OR DELETE ON EMP     -- fires before any DML
+DECLARE
+    v_day VARCHAR2(3);
+BEGIN
+    -- TO_CHAR with 'DY' gives SAT, SUN, ...; NLS parameter keeps it English
+    v_day := TO_CHAR(SYSDATE, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH');
+
+    IF v_day IN ('SAT', 'SUN') THEN
+        -- Raising an error cancels the DML statement
+        RAISE_APPLICATION_ERROR(-20010,
+            'Table EMP cannot be accessed on weekends.');
+    END IF;
+END trg_no_weekend_access;
+/
+
+-- Test (works only on Mon-Fri; on Sat/Sun an error is raised):
+-- INSERT INTO EMP VALUES (110,'TEST','CLERK','MALE',10000,10);

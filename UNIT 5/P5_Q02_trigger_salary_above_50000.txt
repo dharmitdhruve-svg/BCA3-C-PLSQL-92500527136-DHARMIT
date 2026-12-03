@@ -1,0 +1,21 @@
+-- ============================================================
+-- Practical 5 | Q2
+-- Trigger that restricts the entry of records in the EMP table
+-- if the salary is greater than Rs. 50000.
+-- ============================================================
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_sal_limit
+BEFORE INSERT ON EMP
+FOR EACH ROW                      -- row level: checks every new record
+BEGIN
+    IF :NEW.SAL > 50000 THEN      -- :NEW holds the values being inserted
+        RAISE_APPLICATION_ERROR(-20020,
+            'Salary cannot be greater than Rs. 50000.');
+    END IF;
+END trg_sal_limit;
+/
+
+-- Test
+-- INSERT INTO EMP VALUES (120,'KING','MANAGER','MALE',60000,10);  -- fails
+-- INSERT INTO EMP VALUES (121,'JOHN','CLERK','MALE',30000,10);    -- succeeds
